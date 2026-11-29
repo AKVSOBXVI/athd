@@ -21,15 +21,29 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Extract project folders
+      - name: Extract project
         run: |
           unzip -q app.zip
           unzip -q gradle.zip
 
+      - name: Locate Gradle wrapper
+        run: |
+          find . -name gradlew -type f
+          find . -name gradle-wrapper.jar -type f
+
       - name: Build APK
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug
+          elif [ -f app/gradlew ]; then
+            chmod +x app/gradlew
+            cd app
+            ./gradlew assembleDebug
+          else
+            echo "Gradle wrapper not found"
+            exit 1
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
