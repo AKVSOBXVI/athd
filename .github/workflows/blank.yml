@@ -1,35 +1,28 @@
 
-name: Check Ghadd Albasar Files
+name: Inspect Ghadd Albasar Project
 
 on:
   workflow_dispatch:
 
 jobs:
-  build:
+  inspect:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Set up Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Extract app
+      - name: Extract project
         run: |
-          unzip -o -q app.zip -d extracted_app
-          unzip -o -q gradle.zip -d extracted_gradle
+          unzip -o -q app.zip -d .
+          unzip -o -q gradle.zip -d .
 
-      - name: Show extracted files
+      - name: Show Gradle settings
         run: |
-          echo "APP FILES"
-          find extracted_app -maxdepth 4 -type f | head -80
-          echo "GRADLE FILES"
-          find extracted_gradle -maxdepth 5 -type f
-          echo "BUILD FILES"
-          find . -name build.gradle.kts
-          echo "WRAPPER FILES"
-          find . -name gradlew -o -name gradle-wrapper.jar
+          echo "GRADLE VERSION"
+          cat gradle/wrapper/gradle-wrapper.properties
+          echo "ROOT BUILD"
+          cat build.gradle.kts
+          echo "APP BUILD"
+          cat app/build.gradle.kts
+          echo "SETTINGS"
+          cat settings.gradle.kts
