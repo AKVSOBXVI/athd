@@ -1,28 +1,48 @@
 
-name: Inspect Ghadd Albasar Project
+name: Build Ghadd Albasar APK
 
 on:
   workflow_dispatch:
 
 jobs:
-  inspect:
+  build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Extract project
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Extract project files
         run: |
           unzip -o -q app.zip -d .
           unzip -o -q gradle.zip -d .
 
-      - name: Show Gradle settings
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+
+      - name: Check project
         run: |
-          echo "GRADLE VERSION"
-          cat gradle/wrapper/gradle-wrapper.properties
-          echo "ROOT BUILD"
-          cat build.gradle.kts
-          echo "APP BUILD"
-          cat app/build.gradle.kts
-          echo "SETTINGS"
-          cat settings.gradle.kts
+          ls -la
+          ls -la app
+          ls -la gradle
+
+      - name: Build APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ghadd-Albasar-APK
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
