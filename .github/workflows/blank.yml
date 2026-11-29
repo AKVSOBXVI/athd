@@ -1,4 +1,5 @@
-name: Debug project files
+
+name: Check Ghadd Albasar Files
 
 on:
   workflow_dispatch:
@@ -6,15 +7,29 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Debug project files
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Extract app
         run: |
-          echo "Project folders:"
-          ls -la
-          echo "Gradle wrapper files:"
-          find . -type f \( -name gradlew -o -name gradle-wrapper.jar \)
-          echo "Build files:"
+          unzip -o -q app.zip -d extracted_app
+          unzip -o -q gradle.zip -d extracted_gradle
+
+      - name: Show extracted files
+        run: |
+          echo "APP FILES"
+          find extracted_app -maxdepth 4 -type f | head -80
+          echo "GRADLE FILES"
+          find extracted_gradle -maxdepth 5 -type f
+          echo "BUILD FILES"
           find . -name build.gradle.kts
+          echo "WRAPPER FILES"
+          find . -name gradlew -o -name gradle-wrapper.jar
