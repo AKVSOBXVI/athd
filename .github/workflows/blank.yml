@@ -1,5 +1,4 @@
-
-name: Build Ghadd Albasar APK
+name: Debug project files
 
 on:
   workflow_dispatch:
@@ -7,46 +6,15 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Set up Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
-
-      - name: Extract project
+      - name: Debug project files
         run: |
-          unzip -q app.zip
-          unzip -q gradle.zip
-
-      - name: Locate Gradle wrapper
-        run: |
-          find . -name gradlew -type f
-          find . -name gradle-wrapper.jar -type f
-
-      - name: Build APK
-        run: |
-          if [ -f gradlew ]; then
-            chmod +x gradlew
-            ./gradlew assembleDebug
-          elif [ -f app/gradlew ]; then
-            chmod +x app/gradlew
-            cd app
-            ./gradlew assembleDebug
-          else
-            echo "Gradle wrapper not found"
-            exit 1
-          fi
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Ghadd-Albasar-APK
-          path: app/build/outputs/apk/debug/*.apk
+          echo "Project folders:"
+          ls -la
+          echo "Gradle wrapper files:"
+          find . -type f \( -name gradlew -o -name gradle-wrapper.jar \)
+          echo "Build files:"
+          find . -name build.gradle.kts
